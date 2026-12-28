@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tollywood Dumb Charades</title>
+<meta name="claude:search" content="A Telugu movie dumb charades party game. Pick a timer, act out the movie shown on a poster-style card, and tap Correct or Skip. Bright cinema hoarding colours.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tammudu+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#3b0a2a;--ink:#fff4dc;--gold:#ffc52e;--pink:#e8336d;--teal:#0f9d8a;--dark:#2a061d;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.4 "Baloo Tammudu 2",sans-serif;text-align:center}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font-weight:800;font-size:2.4rem;line-height:1.1;color:var(--gold);text-shadow:3px 3px 0 var(--pink);margin:12px 0}
+button,input{font:800 1.1rem "Baloo Tammudu 2",sans-serif;border-radius:14px;border:3px solid var(--gold);padding:12px}
+button{cursor:pointer;background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.on{background:var(--gold);color:var(--dark)}
+input{width:100%;text-align:center;background:var(--dark);color:var(--ink)}
+.big{width:100%;background:var(--pink);font-size:1.4rem}
+#time{font-size:3rem;font-weight:800;color:var(--gold)}
+.poster{min-height:340px;border:10px dotted var(--gold);border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;color:#fff;text-shadow:2px 2px 4px #000a}
+.poster i{font-style:normal;font-size:5rem}
+.poster b{font-size:2.4rem;line-height:1.15;overflow-wrap:anywhere}
+.skip{background:var(--pink);border-color:var(--pink);padding:20px}
+.ok{background:var(--teal);border-color:var(--teal);padding:20px}
+ul{list-style:none;padding:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+<h1>🎬 Tollywood Dumb Charades</h1>
+<p>One player holds the phone and sees the movie. They act it out without speaking, and everyone else guesses.</p>
+<div class="grid" id="times">
+<button data-t="90" class="on">90 sec</button><button data-t="120">120 sec</button>
+<button data-t="180">180 sec</button><button data-t="0">Extra time</button>
+</div>
+<p id="customBox" hidden><label>Seconds <input id="custom" type="number" min="10" max="900" value="240"></label></p>
+<button class="big" id="start">Start game</button>
+</section>
+
+<section id="ready" hidden>
+<h1>Pass the phone to the actor</h1>
+<p>Only the actor should see the screen.</p>
+<button class="big" id="go">Show my movie</button>
+</section>
+
+<section id="play" hidden>
+<div id="time" role="timer"></div>
+<div>Score: <span id="score">0</span></div>
+<div class="poster" id="poster"><i id="icon"></i><b id="name"></b><span id="hero"></span></div>
+<div class="grid"><button class="skip" id="skip">⏭ Skip</button><button class="ok" id="ok">✅ Correct</button></div>
+</section>
+
+<section id="end" hidden>
+<h1 id="result"></h1>
+<ul id="list"></ul>
+<button class="big" id="again">Play again</button>
+</section>
+</main>
+<script>
+const groups={
+"💥":"Pokiri|Mahesh Babu,Chatrapathi|Prabhas,Vikramarkudu|Ravi Teja,Temper|Jr NTR,Magadheera|Ram Charan,Baahubali: The Beginning|Prabhas,RRR|Jr NTR & Ram Charan,Pushpa: The Rise|Allu Arjun,Simhadri|Jr NTR,Okkadu|Mahesh Babu,Gabbar Singh|Pawan Kalyan,Race Gurram|Allu Arjun,Akhanda|Balakrishna,Indra|Chiranjeevi,Salaar|Prabhas,Athadu|Mahesh Babu,Businessman|Mahesh Babu,Srimanthudu|Mahesh Babu,Mirchi|Prabhas,Billa|Prabhas,Saaho|Prabhas,Yamadonga|Jr NTR,Aadi|Jr NTR,Janatha Garage|Jr NTR,Devara|Jr NTR,Dhruva|Ram Charan,Sarrainodu|Allu Arjun,Pushpa 2: The Rule|Allu Arjun,Tagore|Chiranjeevi,Waltair Veerayya|Chiranjeevi,Simha|Balakrishna,Legend|Balakrishna,Krack|Ravi Teja,Kick|Ravi Teja,Dasara|Nani,Samarasimha Reddy|Balakrishna,Narasimha Naidu|Balakrishna,Veera Simha Reddy|Balakrishna,Bhagavanth Kesari|Balakrishna,Stalin|Chiranjeevi,Khaidi No. 150|Chiranjeevi,Sye Raa Narasimha Reddy|Chiranjeevi,Khaleja|Mahesh Babu,Sarileru Neekevvaru|Mahesh Babu,Bharat Ane Nenu|Mahesh Babu,Jalsa|Pawan Kalyan,Bheemla Nayak|Pawan Kalyan,Desamuduru|Allu Arjun,Bunny|Allu Arjun,Yevadu|Ram Charan,iSmart Shankar|Ram Pothineni,Mass|Nagarjuna,Shiva|Nagarjuna",
+"😂":"Venky|Ravi Teja,Dhee|Vishnu Manchu,DJ Tillu|Siddhu Jonnalagadda,Jathi Ratnalu|Naveen Polishetty,F2|Venkatesh & Varun Tej,Dookudu|Mahesh Babu,Ready|Ram Pothineni,Julayi|Allu Arjun,Pelli Choopulu|Vijay Deverakonda,MAD|Narne Nithin,Manmadhudu|Nagarjuna,King|Nagarjuna,Nuvvu Naaku Nachav|Venkatesh,F3|Venkatesh & Varun Tej,Dhamaka|Ravi Teja,Dubai Seenu|Ravi Teja,Bhale Bhale Magadivoy|Nani,Ashta Chamma|Nani,Ee Nagaraniki Emaindi|Vishwak Sen,Brochevarevarura|Sree Vishnu,Samajavaragamana|Sree Vishnu,Tillu Square|Siddhu Jonnalagadda,Chantabbai|Chiranjeevi,Aha Naa Pellanta|Rajendra Prasad,April 1 Vidudala|Rajendra Prasad,Money|J. D. Chakravarthy,Raja the Great|Ravi Teja,Mathu Vadalara|Sri Simha",
+"❤️":"Bommarillu|Siddharth,Tholi Prema|Pawan Kalyan,Ninnu Kori|Nani,Arya|Allu Arjun,Fidaa|Varun Tej & Sai Pallavi,Geetha Govindam|Vijay Deverakonda,Sita Ramam|Dulquer Salmaan,Ye Maaya Chesave|Naga Chaitanya,Nuvvostanante Nenoddantana|Siddharth,Kushi|Pawan Kalyan,Nuvve Kavali|Tarun,Manasantha Nuvve|Uday Kiran,Nuvvu Nenu|Uday Kiran,Happy Days|Varun Sandesh,100% Love|Naga Chaitanya,Premam|Naga Chaitanya,Majili|Naga Chaitanya,Uppena|Vaisshnav Tej,Baby|Anand Deverakonda,Nenu Local|Nani,Darling|Prabhas,Orange|Ram Charan,Geethanjali|Nagarjuna,Nuvve Nuvve|Tarun,Anand|Raja,Godavari|Sumanth,Oye!|Siddharth,Malli Raava|Sumanth,Shyam Singha Roy|Nani,Colour Photo|Suhas",
+"👨‍👩‍👧":"Attarintiki Daredi|Pawan Kalyan,Seethamma Vakitlo Sirimalle Chettu|Venkatesh & Mahesh Babu,Ala Vaikunthapurramuloo|Allu Arjun,Murari|Mahesh Babu,Jersey|Nani,Rangasthalam|Ram Charan,Mahanati|Keerthy Suresh,Hi Nanna|Nani,Kalisundam Raa|Venkatesh,Sankranti|Venkatesh,Manam|Nagarjuna,Sathamanam Bhavati|Sharwanand,S/O Satyamurthy|Allu Arjun,Brindavanam|Jr NTR,Govindudu Andarivadele|Ram Charan,Balagam|Priyadarshi,Maharshi|Mahesh Babu,C/o Kancharapalem|Subba Rao,Sagara Sangamam|Kamal Haasan,Sankarabharanam|J. V. Somayajulu,Swathi Muthyam|Kamal Haasan,Seetharamaiah Gari Manavaralu|Akkineni Nageswara Rao,Leader|Rana Daggubati,Prasthanam|Sharwanand,Vedam|Allu Arjun,Oopiri|Nagarjuna & Karthi",
+"🔍":"Eega|Nani & Sudeep,Arundhati|Anushka Shetty,Kshanam|Adivi Sesh,Agent Sai Srinivasa Athreya|Naveen Polishetty,HIT: The First Case|Vishwak Sen,Karthikeya 2|Nikhil,Virupaksha|Sai Durgha Tej,Hanu-Man|Teja Sajja,Anukokunda Oka Roju|Charmy Kaur,Goodachari|Adivi Sesh,Evaru|Adivi Sesh,Awe|Kajal Aggarwal,Kalki 2898 AD|Prabhas,Bimbisara|Kalyan Ram,Masooda|Thiruveer,1: Nenokkadine|Mahesh Babu,Jagadeka Veerudu Athiloka Sundari|Chiranjeevi,Aditya 369|Balakrishna,Anji|Chiranjeevi,Karthikeya|Nikhil,Kshana Kshanam|Venkatesh,Ammoru|Soundarya,Yamaleela|Ali,Bhaagamathie|Anushka Shetty"};
+const all=Object.entries(groups).flatMap(([icon,s])=>s.split(",").map(m=>[icon,...m.split("|")]));
+const colors=[["#e8336d","#4b1270"],["#ff7a18","#8a0f3c"],["#0f9d8a","#10245c"],["#7b2ff7","#c2185b"],["#1769c2","#3b0a2a"]];
+const $=id=>document.getElementById(id);
+let secs=90,pick=90,deck=[],cur,log=[],end,tick,lock=false;
+const show=id=>["home","ready","play","end"].forEach(s=>$(s).hidden=s!==id);
+$("times").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+ pick=+b.dataset.t;[...$("times").children].forEach(x=>x.classList.toggle("on",x===b));$("customBox").hidden=pick!==0};
+$("start").onclick=()=>{secs=pick||Math.min(900,Math.max(10,Math.round(+$("custom").value)||240));show("ready")};
+function next(){
+ if(!deck.length){deck=all.filter(m=>m!==cur);for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}}
+ cur=deck.pop();
+ const c=colors[Math.random()*colors.length|0];
+ $("poster").style.background=`linear-gradient(160deg,${c[0]},${c[1]})`;
+ $("icon").textContent=cur[0];$("name").textContent=cur[1];$("hero").textContent=cur[2];
+}
+function clock(){
+ const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+ $("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+ $("time").style.color=left<=10?"var(--pink)":"var(--gold)";
+ if(!left)finish();
+}
+$("go").onclick=()=>{log=[];$("score").textContent=0;next();end=Date.now()+secs*1000;show("play");clock();tick=setInterval(clock,200)};
+function answer(ok){
+ if(lock||Date.now()>=end)return;lock=true;setTimeout(()=>lock=false,400);
+ log.push([cur[1],ok]);$("score").textContent=log.filter(x=>x[1]).length;next();
+}
+$("ok").onclick=()=>answer(true);$("skip").onclick=()=>answer(false);
+function finish(){
+ clearInterval(tick);log.push([cur[1],null]);
+ try{navigator.vibrate&&navigator.vibrate(500)}catch(e){}
+ $("result").textContent="Time’s up! Score: "+log.filter(x=>x[1]).length;
+ $("list").replaceChildren(...log.map(([n,ok])=>{const li=document.createElement("li");li.textContent=(ok?"✅ ":ok===false?"⏭ ":"⌛ ")+n;return li}));
+ show("end");
+}
+$("again").onclick=()=>show("home");
+</script>
+</body>
+</html>
